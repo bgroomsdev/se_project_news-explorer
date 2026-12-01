@@ -78,7 +78,13 @@ function NewsCard({
             >
               <img
                 src={currentIcon}
-                alt=""
+                alt={
+                  isSavedNewsPage
+                    ? "Delete article"
+                    : isSaved
+                      ? "Saved bookmark"
+                      : "Save article"
+                }
                 className="news-card__action-icon"
               />
             </button>

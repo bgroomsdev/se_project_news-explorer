@@ -35,7 +35,7 @@ function Header({ isLoggedIn, onSignInClick, onLogoutClick, userName }) {
       >
         <img
           src={isMenuOpen ? closeWhite : isSavedNewsPage ? menuDark : menuWhite}
-          alt=""
+          alt="header__menu-icon"
           className="header__menu-icon"
         />
       </button>

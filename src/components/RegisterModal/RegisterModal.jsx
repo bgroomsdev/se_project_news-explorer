@@ -1,62 +1,24 @@
-import { useState } from "react";
 import ModalWithForm from "../ModalWithForm/ModalWithForm.jsx";
+import { useFormAndValidation } from "../../hooks/useFormAndValidation.js";
 
 function RegisterModal({ isOpen, onClose, onRegister, onSwitchToLogin }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [emailError, setEmailError] = useState("");
-  const [passwordError, setPasswordError] = useState("");
-  const [nameError, setNameError] = useState("");
+  const { values, handleChange, errors, isValid, resetForm } =
+    useFormAndValidation();
 
   function handleClose() {
-    setEmail("");
-    setPassword("");
-    setName("");
-    setEmailError("");
-    setPasswordError("");
-    setNameError("");
+    resetForm();
     onClose();
   }
 
-  function handleEmailChange(e) {
-    setEmail(e.target.value);
-    setEmailError(e.target.validity.valid ? "" : "Invalid email address");
-  }
-
-  function handlePasswordChange(e) {
-    setPassword(e.target.value);
-    setPasswordError(
-      e.target.value.length >= 6
-        ? ""
-        : "Password must be at least 6 characters",
-    );
-  }
-
-  function handleNameChange(e) {
-    setName(e.target.value);
-    setNameError(
-      e.target.value.trim().length >= 2
-        ? ""
-        : "Username must be at least 2 characters",
-    );
-  }
-
-  const isFormValid =
-    email.trim() !== "" &&
-    password.length >= 6 &&
-    name.trim().length >= 2 &&
-    !emailError &&
-    !passwordError &&
-    !nameError;
-
   function handleSubmit(e) {
     e.preventDefault();
-    if (!isFormValid) return;
-    onRegister({ email, password, name: name.trim() });
-    setEmail("");
-    setPassword("");
-    setName("");
+    if (!isValid) return;
+    onRegister({
+      email: values.email || "",
+      password: values.password || "",
+      name: (values.name || "").trim(),
+    });
+    resetForm();
   }
 
   return (
@@ -67,7 +29,7 @@ function RegisterModal({ isOpen, onClose, onRegister, onSwitchToLogin }) {
       isOpen={isOpen}
       onClose={handleClose}
       onSubmit={handleSubmit}
-      isSubmitDisabled={!isFormValid}
+      isSubmitDisabled={!isValid}
       switchText="Sign in"
       onSwitchClick={() => {
         handleClose();
@@ -79,44 +41,47 @@ function RegisterModal({ isOpen, onClose, onRegister, onSwitchToLogin }) {
       </label>
       <input
         id="register-email"
+        name="email"
         type="email"
         className="modal__input"
         placeholder="Enter email"
-        value={email}
-        onChange={handleEmailChange}
+        value={values.email || ""}
+        onChange={handleChange}
         required
       />
-      <span className="modal__error">{emailError}</span>
+      <span className="modal__error">{errors.email || ""}</span>
 
       <label className="modal__label" htmlFor="register-password">
         Password
       </label>
       <input
         id="register-password"
+        name="password"
         type="password"
         className="modal__input"
         placeholder="Enter password"
-        value={password}
-        onChange={handlePasswordChange}
+        value={values.password || ""}
+        onChange={handleChange}
         minLength={6}
         required
       />
-      <span className="modal__error">{passwordError}</span>
+      <span className="modal__error">{errors.password || ""}</span>
 
       <label className="modal__label" htmlFor="register-name">
         Username
       </label>
       <input
         id="register-name"
+        name="name"
         type="text"
         className="modal__input"
         placeholder="Enter your username"
-        value={name}
-        onChange={handleNameChange}
+        value={values.name || ""}
+        onChange={handleChange}
         minLength={2}
         required
       />
-      <span className="modal__error">{nameError}</span>
+      <span className="modal__error">{errors.name || ""}</span>
     </ModalWithForm>
   );
 }

@@ -1,46 +1,23 @@
-import { useState } from "react";
 import ModalWithForm from "../ModalWithForm/ModalWithForm.jsx";
+import { useFormAndValidation } from "../../hooks/useFormAndValidation.js";
 
 function LoginModal({ isOpen, onClose, onLogin, onSwitchToRegister }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [emailError, setEmailError] = useState("");
-  const [passwordError, setPasswordError] = useState("");
+  const { values, handleChange, errors, isValid, resetForm } =
+    useFormAndValidation();
 
   function handleClose() {
-    setEmail("");
-    setPassword("");
-    setEmailError("");
-    setPasswordError("");
+    resetForm();
     onClose();
   }
 
-  function handleEmailChange(e) {
-    setEmail(e.target.value);
-    setEmailError(e.target.validity.valid ? "" : "Invalid email address");
-  }
-
-  function handlePasswordChange(e) {
-    setPassword(e.target.value);
-    setPasswordError(
-      e.target.value.length >= 6
-        ? ""
-        : "Password must be at least 6 characters",
-    );
-  }
-
-  const isFormValid =
-    email.trim() !== "" &&
-    password.length >= 6 &&
-    !emailError &&
-    !passwordError;
-
   function handleSubmit(e) {
     e.preventDefault();
-    if (!isFormValid) return;
-    onLogin({ email, password });
-    setEmail("");
-    setPassword("");
+    if (!isValid) return;
+    onLogin({
+      email: values.email || "",
+      password: values.password || "",
+    });
+    resetForm();
   }
 
   return (
@@ -51,7 +28,7 @@ function LoginModal({ isOpen, onClose, onLogin, onSwitchToRegister }) {
       isOpen={isOpen}
       onClose={handleClose}
       onSubmit={handleSubmit}
-      isSubmitDisabled={!isFormValid}
+      isSubmitDisabled={!isValid}
       switchText="Sign up"
       onSwitchClick={() => {
         handleClose();
@@ -63,29 +40,31 @@ function LoginModal({ isOpen, onClose, onLogin, onSwitchToRegister }) {
       </label>
       <input
         id="login-email"
+        name="email"
         type="email"
         className="modal__input"
         placeholder="Enter email"
-        value={email}
-        onChange={handleEmailChange}
+        value={values.email || ""}
+        onChange={handleChange}
         required
       />
-      <span className="modal__error">{emailError}</span>
+      <span className="modal__error">{errors.email || ""}</span>
 
       <label className="modal__label" htmlFor="login-password">
         Password
       </label>
       <input
         id="login-password"
+        name="password"
         type="password"
         className="modal__input"
         placeholder="Enter password"
-        value={password}
-        onChange={handlePasswordChange}
+        value={values.password || ""}
+        onChange={handleChange}
         minLength={6}
         required
       />
-      <span className="modal__error">{passwordError}</span>
+      <span className="modal__error">{errors.password || ""}</span>
     </ModalWithForm>
   );
 }
