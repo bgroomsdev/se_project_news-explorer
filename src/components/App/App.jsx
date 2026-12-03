@@ -65,7 +65,7 @@ function App() {
       .then(() => {
         setActiveModal("success");
       })
-      .catch((err) => console.error(err));
+      .catch((err) => setAuthError(err.message));
   }
 
   function handleLogin({ email, password }) {
@@ -217,17 +217,26 @@ function App() {
             isOpen
             onClose={closeAllModals}
             onLogin={handleLogin}
-            onSwitchToRegister={() => setActiveModal("register")}
+            onSwitchToRegister={() => {
+              setAuthError("");
+              setActiveModal("register");
+            }}
             errorMessage={authError}
           />
         )}
 
-        <RegisterModal
-          isOpen={activeModal === "register"}
-          onClose={closeAllModals}
-          onRegister={handleRegister}
-          onSwitchToLogin={() => setActiveModal("login")}
-        />
+        {activeModal === "register" && (
+          <RegisterModal
+            isOpen
+            onClose={closeAllModals}
+            onRegister={handleRegister}
+            onSwitchToLogin={() => {
+              setAuthError("");
+              setActiveModal("login");
+            }}
+            errorMessage={authError}
+          />
+        )}
 
         <ModalWithForm
           title="Registration successfully completed!"
