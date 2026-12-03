@@ -4,7 +4,11 @@ A responsive React web application that lets users search for recent news articl
 
 ## Live Demo
 
-Take a look at the [live demo](https://bgroomsdev.github.io/se_project_news-explorer/).
+Take a look at the [live demo](https://newsexplorer.okzk.com) hosted on a Google Cloud VM.
+
+## Back End
+
+The API for this project lives in [se_project_news-explorer-api](https://github.com/bgroomsdev/se_project_news-explorer-api) and is deployed at https://api.newsexplorer.okzk.com.
 
 ## Project Pitch
 
@@ -14,7 +18,7 @@ Check out [this video](https://drive.google.com/file/d/1-WprCMXJXJWVVSO_Rk6eV7Ge
 
 - Search worldwide news articles from the past 7 days via News API
 - View search results with 3-card pagination ("Show more")
-- Simulated user authentication (`Sign up` and `Sign in` modals with form validation)
+- User authentication with a back end API (`Sign up` and `Sign in` modals with form validation and server error messages)
 - Save and delete articles on the protected `/saved-news` route with dynamic keyword summaries
 - Responsive layout across desktop (`1440px`), tablet (`768px`), and mobile (`320px`) screens
 
