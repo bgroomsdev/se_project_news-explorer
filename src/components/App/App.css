@@ -7,3 +7,11 @@
   min-height: 100vh;
   margin: 0 auto;
 }
+
+.page__error {
+  margin: 16px auto;
+  max-width: 1120px;
+  padding: 0 16px;
+  color: #d11a2a;
+  text-align: center;
+}

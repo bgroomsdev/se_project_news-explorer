@@ -26,6 +26,7 @@ function App() {
     () => !localStorage.getItem("jwt"),
   );
   const [authError, setAuthError] = useState("");
+  const [apiError, setApiError] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -51,7 +52,9 @@ function App() {
     mainApi
       .getSavedArticles(localStorage.getItem("jwt"))
       .then((saved) => setSavedArticles(saved))
-      .catch((err) => console.error(err));
+      .catch(() =>
+        setApiError("Something went wrong. Please try again later."),
+      );
   }, [isLoggedIn]);
 
   function closeAllModals() {
@@ -84,6 +87,7 @@ function App() {
   }
 
   function handleLogout() {
+    setApiError("");
     localStorage.removeItem("jwt");
     setCurrentUser({ name: "", email: "" });
     setSavedArticles([]);
@@ -119,6 +123,7 @@ function App() {
   }
 
   function handleSaveArticle(article) {
+    setApiError("");
     if (!isLoggedIn) {
       setActiveModal("login");
       return;
@@ -137,7 +142,9 @@ function App() {
             prev.filter((saved) => saved._id !== existingSaved._id),
           );
         })
-        .catch((err) => console.error(err));
+        .catch(() =>
+          setApiError("Something went wrong. Please try again later."),
+        );
     } else {
       const newArticle = {
         keyword: article.keyword,
@@ -153,11 +160,14 @@ function App() {
         .then((savedCard) => {
           setSavedArticles((prev) => [savedCard, ...prev]);
         })
-        .catch((err) => console.error(err));
+        .catch(() =>
+          setApiError("Something went wrong. Please try again later."),
+        );
     }
   }
 
   function handleDeleteArticle(articleToDelete) {
+    setApiError("");
     mainApi
       .deleteArticle(articleToDelete._id, localStorage.getItem("jwt"))
       .then(() => {
@@ -165,7 +175,9 @@ function App() {
           prev.filter((saved) => saved._id !== articleToDelete._id),
         );
       })
-      .catch((err) => console.error(err));
+      .catch(() =>
+        setApiError("Something went wrong. Please try again later."),
+      );
   }
 
   return (
@@ -209,6 +221,12 @@ function App() {
             }
           />
         </Routes>
+
+        {apiError && (
+          <p className="page__error" role="alert">
+            {apiError}
+          </p>
+        )}
 
         <Footer />
 
