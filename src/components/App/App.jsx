@@ -22,21 +22,27 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [searchError, setSearchError] = useState("");
+  const [isAuthChecked, setIsAuthChecked] = useState(
+    () => !localStorage.getItem("jwt"),
+  );
   const navigate = useNavigate();
 
   useEffect(() => {
     const token = localStorage.getItem("jwt");
-    if (token) {
-      mainApi
-        .checkToken(token)
-        .then((user) => {
-          setCurrentUser(user);
-          setIsLoggedIn(true);
-        })
-        .catch(() => {
-          localStorage.removeItem("jwt");
-        });
-    }
+    if (!token) return;
+
+    mainApi
+      .checkToken(token)
+      .then((user) => {
+        setCurrentUser(user);
+        setIsLoggedIn(true);
+      })
+      .catch(() => {
+        localStorage.removeItem("jwt");
+      })
+      .finally(() => {
+        setIsAuthChecked(true);
+      });
   }, []);
 
   useEffect(() => {
@@ -188,7 +194,11 @@ function App() {
           <Route
             path="/saved-news"
             element={
-              <ProtectedRoute isLoggedIn={isLoggedIn}>
+              <ProtectedRoute
+                isLoggedIn={isLoggedIn}
+                isAuthChecked={isAuthChecked}
+                onUnauthorized={() => setActiveModal("login")}
+              >
                 <SavedNews
                   savedArticles={savedArticles}
                   onDeleteArticle={handleDeleteArticle}
