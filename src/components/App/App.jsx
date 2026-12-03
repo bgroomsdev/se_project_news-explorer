@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
+import CurrentUserContext from "../../contexts/CurrentUserContext.js";
 import "./App.css";
 import Header from "../Header/Header.jsx";
 import Main from "../Main/Main.jsx";
@@ -10,12 +11,11 @@ import RegisterModal from "../RegisterModal/RegisterModal.jsx";
 import ModalWithForm from "../ModalWithForm/ModalWithForm.jsx";
 import { getNewsArticles } from "../../utils/NewsApi.js";
 import ProtectedRoute from "../ProtectedRoute/ProtectedRoute.jsx";
-import * as auth from "../../utils/auth.js";
-import * as api from "../../utils/api.js";
+import * as mainApi from "../../utils/MainApi.js";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [currentUser, setCurrentUser] = useState({ name: "Elise", email: "" });
+  const [currentUser, setCurrentUser] = useState({ name: "", email: "" });
   const [activeModal, setActiveModal] = useState("");
   const [articles, setArticles] = useState([]);
   const [savedArticles, setSavedArticles] = useState([]);
@@ -27,10 +27,10 @@ function App() {
   useEffect(() => {
     const token = localStorage.getItem("jwt");
     if (token) {
-      auth
+      mainApi
         .checkToken(token)
-        .then((res) => {
-          setCurrentUser(res.data);
+        .then((user) => {
+          setCurrentUser(user);
           setIsLoggedIn(true);
         })
         .catch(() => {
@@ -39,31 +39,46 @@ function App() {
     }
   }, []);
 
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    mainApi
+      .getSavedArticles(localStorage.getItem("jwt"))
+      .then((saved) => setSavedArticles(saved))
+      .catch((err) => console.error(err));
+  }, [isLoggedIn]);
+
   function closeAllModals() {
     setActiveModal("");
   }
 
   function handleRegister({ email, password, name }) {
-    auth.register(email, password, name).then(() => {
-      setActiveModal("success");
-    });
+    mainApi
+      .register(email, password, name)
+      .then(() => {
+        setActiveModal("success");
+      })
+      .catch((err) => console.error(err));
   }
 
   function handleLogin({ email, password }) {
-    auth.authorize(email, password).then((data) => {
-      if (data.token) {
+    mainApi
+      .authorize(email, password)
+      .then((data) => {
         localStorage.setItem("jwt", data.token);
-        auth.checkToken(data.token).then((res) => {
-          setCurrentUser(res.data);
-          setIsLoggedIn(true);
-          closeAllModals();
-        });
-      }
-    });
+        return mainApi.checkToken(data.token);
+      })
+      .then((user) => {
+        setCurrentUser(user);
+        setIsLoggedIn(true);
+        closeAllModals();
+      })
+      .catch((err) => console.error(err));
   }
 
   function handleLogout() {
     localStorage.removeItem("jwt");
+    setCurrentUser({ name: "", email: "" });
+    setSavedArticles([]);
     setIsLoggedIn(false);
     navigate("/");
   }
@@ -101,95 +116,114 @@ function App() {
       return;
     }
 
+    const token = localStorage.getItem("jwt");
     const existingSaved = savedArticles.find(
-      (saved) => saved.url === article.url,
+      (saved) => saved.link === article.url,
     );
 
     if (existingSaved) {
-      api.deleteArticle(existingSaved._id).then(() => {
-        setSavedArticles((prev) =>
-          prev.filter((saved) => saved.url !== article.url),
-        );
-      });
+      mainApi
+        .deleteArticle(existingSaved._id, token)
+        .then(() => {
+          setSavedArticles((prev) =>
+            prev.filter((saved) => saved._id !== existingSaved._id),
+          );
+        })
+        .catch((err) => console.error(err));
     } else {
-      api.saveArticle(article).then((savedCard) => {
-        setSavedArticles((prev) => [savedCard, ...prev]);
-      });
+      const newArticle = {
+        keyword: article.keyword,
+        title: article.title,
+        text: article.description,
+        date: article.publishedAt,
+        source: article.source.name,
+        link: article.url,
+        image: article.urlToImage,
+      };
+      mainApi
+        .saveArticle(newArticle, token)
+        .then((savedCard) => {
+          setSavedArticles((prev) => [savedCard, ...prev]);
+        })
+        .catch((err) => console.error(err));
     }
   }
 
   function handleDeleteArticle(articleToDelete) {
-    api.deleteArticle(articleToDelete._id).then(() => {
-      setSavedArticles((prev) =>
-        prev.filter((saved) => saved.url !== articleToDelete.url),
-      );
-    });
+    mainApi
+      .deleteArticle(articleToDelete._id, localStorage.getItem("jwt"))
+      .then(() => {
+        setSavedArticles((prev) =>
+          prev.filter((saved) => saved._id !== articleToDelete._id),
+        );
+      })
+      .catch((err) => console.error(err));
   }
 
   return (
-    <div className="page">
-      <Header
-        isLoggedIn={isLoggedIn}
-        userName={currentUser.name}
-        onSignInClick={() => setActiveModal("login")}
-        onLogoutClick={handleLogout}
-      />
-
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <Main
-              articles={articles}
-              savedArticles={savedArticles}
-              isLoading={isLoading}
-              hasSearched={hasSearched}
-              searchError={searchError}
-              isLoggedIn={isLoggedIn}
-              onSearch={handleSearch}
-              onSaveArticle={handleSaveArticle}
-            />
-          }
+    <CurrentUserContext.Provider value={currentUser}>
+      <div className="page">
+        <Header
+          isLoggedIn={isLoggedIn}
+          onSignInClick={() => setActiveModal("login")}
+          onLogoutClick={handleLogout}
         />
-        <Route
-          path="/saved-news"
-          element={
-            <ProtectedRoute isLoggedIn={isLoggedIn}>
-              <SavedNews
-                userName={currentUser.name}
+
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <Main
+                articles={articles}
                 savedArticles={savedArticles}
-                onDeleteArticle={handleDeleteArticle}
+                isLoading={isLoading}
+                hasSearched={hasSearched}
+                searchError={searchError}
+                isLoggedIn={isLoggedIn}
+                onSearch={handleSearch}
+                onSaveArticle={handleSaveArticle}
               />
-            </ProtectedRoute>
-          }
+            }
+          />
+          <Route
+            path="/saved-news"
+            element={
+              <ProtectedRoute isLoggedIn={isLoggedIn}>
+                <SavedNews
+                  savedArticles={savedArticles}
+                  onDeleteArticle={handleDeleteArticle}
+                />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+
+        <Footer />
+
+        <LoginModal
+          isOpen={activeModal === "login"}
+          onClose={closeAllModals}
+          onLogin={handleLogin}
+          onSwitchToRegister={() => setActiveModal("register")}
         />
-      </Routes>
 
-      <Footer />
+        <RegisterModal
+          isOpen={activeModal === "register"}
+          onClose={closeAllModals}
+          onRegister={handleRegister}
+          onSwitchToLogin={() => setActiveModal("login")}
+        />
 
-      <LoginModal
-        isOpen={activeModal === "login"}
-        onClose={closeAllModals}
-        onLogin={handleLogin}
-        onSwitchToRegister={() => setActiveModal("register")}
-      />
-
-      <RegisterModal
-        isOpen={activeModal === "register"}
-        onClose={closeAllModals}
-        onRegister={handleRegister}
-        onSwitchToLogin={() => setActiveModal("login")}
-      />
-
-      <ModalWithForm
-        title="Registration successfully completed!"
-        name="success"
-        isOpen={activeModal === "success"}
-        onClose={closeAllModals}
-        switchText="Sign in"
-        onSwitchClick={() => setActiveModal("login")}
-      />
-    </div>
+        <ModalWithForm
+          title="Registration successfully completed!"
+          name="success"
+          isOpen={activeModal === "success"}
+          onClose={closeAllModals}
+          switchText="Sign in"
+          onSwitchClick={() => setActiveModal("login")}
+        />
+      </div>
+    </CurrentUserContext.Provider>
   );
 }
 
