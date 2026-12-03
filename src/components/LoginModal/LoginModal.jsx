@@ -1,7 +1,13 @@
 import ModalWithForm from "../ModalWithForm/ModalWithForm.jsx";
 import { useFormAndValidation } from "../../hooks/useFormAndValidation.js";
 
-function LoginModal({ isOpen, onClose, onLogin, onSwitchToRegister }) {
+function LoginModal({
+  isOpen,
+  onClose,
+  onLogin,
+  onSwitchToRegister,
+  errorMessage,
+}) {
   const { values, handleChange, errors, isValid, resetForm } =
     useFormAndValidation();
 
@@ -17,7 +23,6 @@ function LoginModal({ isOpen, onClose, onLogin, onSwitchToRegister }) {
       email: values.email || "",
       password: values.password || "",
     });
-    resetForm();
   }
 
   return (
@@ -29,6 +34,7 @@ function LoginModal({ isOpen, onClose, onLogin, onSwitchToRegister }) {
       onClose={handleClose}
       onSubmit={handleSubmit}
       isSubmitDisabled={!isValid}
+      errorMessage={errorMessage}
       switchText="Sign up"
       onSwitchClick={() => {
         handleClose();

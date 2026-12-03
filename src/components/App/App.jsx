@@ -25,6 +25,7 @@ function App() {
   const [isAuthChecked, setIsAuthChecked] = useState(
     () => !localStorage.getItem("jwt"),
   );
+  const [authError, setAuthError] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -55,6 +56,7 @@ function App() {
 
   function closeAllModals() {
     setActiveModal("");
+    setAuthError("");
   }
 
   function handleRegister({ email, password, name }) {
@@ -78,7 +80,7 @@ function App() {
         setIsLoggedIn(true);
         closeAllModals();
       })
-      .catch((err) => console.error(err));
+      .catch((err) => setAuthError(err.message));
   }
 
   function handleLogout() {
@@ -210,12 +212,15 @@ function App() {
 
         <Footer />
 
-        <LoginModal
-          isOpen={activeModal === "login"}
-          onClose={closeAllModals}
-          onLogin={handleLogin}
-          onSwitchToRegister={() => setActiveModal("register")}
-        />
+        {activeModal === "login" && (
+          <LoginModal
+            isOpen
+            onClose={closeAllModals}
+            onLogin={handleLogin}
+            onSwitchToRegister={() => setActiveModal("register")}
+            errorMessage={authError}
+          />
+        )}
 
         <RegisterModal
           isOpen={activeModal === "register"}
