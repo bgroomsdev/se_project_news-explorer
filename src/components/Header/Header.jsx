@@ -6,7 +6,7 @@ import menuWhite from "../../assets/menuWhite.svg";
 import menuDark from "../../assets/menuDark.svg";
 import closeWhite from "../../assets/close-icon.svg";
 
-function Header({ isLoggedIn, onSignInClick, onLogoutClick, userName }) {
+function Header({ isLoggedIn, onSignInClick, onLogoutClick }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   const isSavedNewsPage = location.pathname === "/saved-news";
@@ -54,7 +54,6 @@ function Header({ isLoggedIn, onSignInClick, onLogoutClick, userName }) {
           handleCloseMenu();
           onLogoutClick();
         }}
-        userName={userName}
         isSavedNewsPage={isSavedNewsPage}
         isMenuOpen={isMenuOpen}
         onCloseMenu={handleCloseMenu}

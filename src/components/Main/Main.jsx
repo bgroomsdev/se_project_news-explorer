@@ -65,7 +65,7 @@ function Main({
           <ul className="main__cards-grid">
             {articles.slice(0, visibleCount).map((article) => {
               const isSaved = savedArticles.some(
-                (saved) => saved.url === article.url,
+                (saved) => saved.link === article.url,
               );
               return (
                 <NewsCard

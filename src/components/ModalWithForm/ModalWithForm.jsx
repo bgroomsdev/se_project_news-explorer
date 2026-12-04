@@ -11,6 +11,7 @@ function ModalWithForm({
   isSubmitDisabled,
   switchText,
   onSwitchClick,
+  errorMessage,
   children,
 }) {
   if (!isOpen) return null;
@@ -28,6 +29,9 @@ function ModalWithForm({
             noValidate
           >
             {children}
+            {errorMessage && (
+              <span className="modal__error">{errorMessage}</span>
+            )}
             <button
               type="submit"
               className={`modal__submit-button ${
